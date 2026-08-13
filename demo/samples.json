@@ -1,0 +1,151 @@
+{
+  "analyze": {
+    "symbol": "600519",
+    "name": "贵州茅台",
+    "period": "2025年报",
+    "metrics": [
+      {
+        "name": "gross_margin",
+        "value": 61.7,
+        "unit": null
+      },
+      {
+        "name": "roe",
+        "value": 26.7,
+        "unit": null
+      },
+      {
+        "name": "price",
+        "value": 29.56,
+        "unit": "CNY"
+      },
+      {
+        "name": "change_pct",
+        "value": 2.73,
+        "unit": "%"
+      }
+    ],
+    "insights": [
+      "[MockLLM] 基于以下输入生成的模拟分析：",
+      "请基于以下数据，对 贵州茅台(600519) 做简明投资分析要点（每条一行）：",
+      "最新价: 29.56 涨跌幅: 2.73%",
+      "营收: 321700000000.0 净利润: 131700000000.0 毛利率: 61.7",
+      "ROE: 26.7 负债率: 61.7 PE: 9.7 PB: 6.7",
+      "关注指标: gross_margin, roe"
+    ],
+    "summary": "[MockLLM] 基于以下输入生成的模拟分析：",
+    "data_source": "mock",
+    "model": "mock-1.0"
+  },
+  "compare": {
+    "items": [
+      {
+        "symbol": "600519",
+        "name": "贵州茅台",
+        "price": 29.56,
+        "change_pct": 2.73,
+        "metrics": {
+          "price": 29.56,
+          "change_pct": 2.73,
+          "pe": 9.7,
+          "pb": 6.7,
+          "roe": 26.7,
+          "gross_margin": 61.7,
+          "debt_ratio": 61.7
+        }
+      },
+      {
+        "symbol": "000858",
+        "name": "五粮液",
+        "price": 43.1,
+        "change_pct": 3.09,
+        "metrics": {
+          "price": 43.1,
+          "change_pct": 3.09,
+          "pe": 23.6,
+          "pb": 8.6,
+          "roe": 25.6,
+          "gross_margin": 75.6,
+          "debt_ratio": 75.6
+        }
+      }
+    ],
+    "metrics_columns": [
+      "price",
+      "change_pct",
+      "pe",
+      "pb",
+      "roe",
+      "gross_margin",
+      "debt_ratio"
+    ],
+    "conclusion": "[MockLLM] 基于以下输入生成的模拟分析：\n请对比以下 A 股标的并给出一句话结论（谁更优 / 主要风险点）：\n600519 贵州茅台: price=29.56, change_pct=2.73, pe=9.7, pb=6.7, roe=26.7, gross_margin=61.7, debt_ratio=61.7\n000858 五粮液: price=43.1, change_pct=3.09, pe=23.6, pb=8.6, roe=",
+    "data_source": "mock",
+    "model": "mock-1.0"
+  },
+  "screen": {
+    "candidates": [
+      {
+        "symbol": "600519",
+        "name": "贵州茅台",
+        "score": 26.7,
+        "reason": "PE 9.7, ROE 26.7%, 按 roe 排序得分 26.7。",
+        "metrics": {
+          "pe": 9.7,
+          "roe": 26.7,
+          "pb": 6.7,
+          "gross_margin": 61.7,
+          "debt_ratio": 61.7
+        }
+      }
+    ],
+    "rationale": "[MockLLM] 基于以下输入生成的模拟分析：\n用户想筛选: 低估值高ROE的白酒股。共命中 1 只，排序依据: roe。",
+    "data_source": "mock",
+    "model": "mock-1.0"
+  },
+  "report": {
+    "symbol": "600519",
+    "name": "贵州茅台",
+    "overview": "[MockLLM] 基于以下输入生成的模拟分析： 请基于以下数据为 贵州茅台(600519) 写一段公司概览(2-3句)，并列出主要风险点(每条一行，以'风险:'开头)： 价格 29.56 营收 321700000000.0 净利润 131700000000.0 毛利率 61.7 ROE 26.7 负债率 61.7 PE 9.7 PB 6.7",
+    "financials": [
+      {
+        "name": "revenue",
+        "value": 321700000000.0,
+        "unit": null
+      },
+      {
+        "name": "net_profit",
+        "value": 131700000000.0,
+        "unit": null
+      },
+      {
+        "name": "gross_margin",
+        "value": 61.7,
+        "unit": "%"
+      },
+      {
+        "name": "roe",
+        "value": 26.7,
+        "unit": "%"
+      },
+      {
+        "name": "debt_ratio",
+        "value": 61.7,
+        "unit": "%"
+      },
+      {
+        "name": "pe",
+        "value": 9.7,
+        "unit": null
+      },
+      {
+        "name": "pb",
+        "value": 6.7,
+        "unit": null
+      }
+    ],
+    "risks": [],
+    "data_source": "mock",
+    "model": "mock-1.0"
+  }
+}

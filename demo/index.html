@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>FinSage · AI 金融分析演示</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+  :root {
+    --bg: #f6f8fa; --panel: #ffffff; --text: #1a2230; --muted: #5b6678;
+    --accent: #10b981; --accent-2: #0ea5a4; --line: #e5e9f0; --shadow: 0 8px 30px rgba(20,30,50,.08);
+    --card: #ffffffcc;
+  }
+  [data-theme="dark"] {
+    --bg: #0c1118; --panel: #131a24; --text: #e6edf6; --muted: #93a1b5;
+    --accent: #34d399; --accent-2: #2dd4bf; --line: #243040; --shadow: 0 8px 30px rgba(0,0,0,.45);
+    --card: #131a24cc;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font-family: -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    background: radial-gradient(1200px 600px at 80% -10%, color-mix(in srgb, var(--accent) 12%, transparent), transparent),
+                radial-gradient(900px 500px at -10% 10%, color-mix(in srgb, var(--accent-2) 10%, transparent), transparent),
+                var(--bg);
+    color: var(--text); transition: background .3s, color .3s; min-height: 100vh;
+  }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 28px 20px 80px; }
+  header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .logo { width: 40px; height: 40px; border-radius: 12px; background: linear-gradient(135deg, var(--accent), var(--accent-2));
+          display: grid; place-items: center; font-weight: 800; color: #04130d; font-size: 20px; box-shadow: var(--shadow); }
+  .brand h1 { font-size: 20px; margin: 0; letter-spacing: .3px; }
+  .brand small { color: var(--muted); font-weight: 500; }
+  .theme-btn { background: var(--panel); border: 1px solid var(--line); color: var(--text); border-radius: 10px;
+               padding: 8px 12px; cursor: pointer; font-size: 14px; transition: .2s; }
+  .theme-btn:hover { border-color: var(--accent); }
+  .hero { padding: 30px 0 14px; }
+  .hero h2 { font-size: 34px; margin: 0 0 10px; line-height: 1.2; }
+  .hero h2 b { background: linear-gradient(120deg, var(--accent), var(--accent-2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .hero p { color: var(--muted); font-size: 16px; max-width: 680px; margin: 0 0 18px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { background: var(--card); border: 1px solid var(--line); padding: 6px 12px; border-radius: 999px; font-size: 13px; color: var(--muted); backdrop-filter: blur(8px); }
+  .status { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; margin: 14px 0 6px; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: #f59e0b; }
+  .dot.ok { background: var(--accent); }
+  .tabs { display: flex; gap: 6px; margin: 22px 0 16px; flex-wrap: wrap; }
+  .tab { border: 1px solid var(--line); background: var(--panel); color: var(--muted); padding: 9px 16px; border-radius: 10px;
+         cursor: pointer; font-size: 14px; transition: .2s; }
+  .tab.active { color: #04130d; background: linear-gradient(135deg, var(--accent), var(--accent-2)); border-color: transparent; font-weight: 700; }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 22px; box-shadow: var(--shadow); }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  input, textarea, select { background: var(--bg); border: 1px solid var(--line); color: var(--text); border-radius: 10px;
+            padding: 11px 13px; font-size: 14px; outline: none; transition: .2s; font-family: inherit; }
+  input:focus, textarea:focus, select:focus { border-color: var(--accent); }
+  textarea { width: 100%; resize: vertical; min-height: 56px; }
+  .grow { flex: 1; min-width: 200px; }
+  button.run { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #04130d; border: none;
+               padding: 11px 20px; border-radius: 10px; font-weight: 700; cursor: pointer; font-size: 14px; transition: .2s; }
+  button.run:hover { filter: brightness(1.06); transform: translateY(-1px); }
+  button.ghost { background: transparent; border: 1px solid var(--line); color: var(--text); padding: 11px 16px; border-radius: 10px; cursor: pointer; }
+  .out { margin-top: 18px; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px,1fr)); gap: 12px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px; backdrop-filter: blur(8px); }
+  .card h4 { margin: 0 0 6px; font-size: 15px; }
+  .card .score { font-size: 26px; font-weight: 800; color: var(--accent); }
+  .kv { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); padding: 3px 0; border-bottom: 1px dashed var(--line); }
+  .kv b { color: var(--text); font-weight: 600; }
+  ul.clean { margin: 8px 0; padding-left: 18px; } ul.clean li { margin: 4px 0; }
+  .conclusion { margin-top: 12px; padding: 14px; border-radius: 12px; background: color-mix(in srgb, var(--accent) 10%, transparent); border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent); white-space: pre-wrap; font-size: 14px; }
+  table.cmp { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
+  table.cmp th, table.cmp td { padding: 9px 10px; border-bottom: 1px solid var(--line); text-align: right; }
+  table.cmp th:first-child, table.cmp td:first-child { text-align: left; }
+  table.cmp th { color: var(--muted); font-weight: 600; }
+  .chart-box { margin-top: 16px; height: 320px; }
+  .src { font-size: 12px; color: var(--muted); margin-top: 10px; }
+  .hidden { display: none; }
+  .endpoint { font-family: ui-monospace, "SFMono-Regular", Menlo, monospace; font-size: 12px; color: var(--muted); }
+  footer { text-align: center; color: var(--muted); font-size: 13px; margin-top: 40px; }
+  a { color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="logo">📈</div>
+      <div><h1>FinSage</h1><small>给 AI Agent 装上「A 股眼睛」</small></div>
+    </div>
+    <button class="theme-btn" id="themeBtn">🌙 暗色</button>
+  </header>
+
+  <section class="hero">
+    <h2>用自然语言，<b>读懂 A 股</b></h2>
+    <p>FinSage 把大语言模型的理解力与 A 股数据桥接起来：分析个股、按条件选股、生成公司简报、横向对比标的。下面直接体验四个核心能力（当前为离线 mock 演示数据，接真实 key 后即为实时数据）。</p>
+    <div class="chips">
+      <span class="chip">🤝 MCP 原生</span>
+      <span class="chip">🗣️ 自然语言接口</span>
+      <span class="chip">🧩 可插拔 数据/LLM</span>
+      <span class="chip">📴 离线零依赖</span>
+    </div>
+    <div class="status">
+      <span class="dot" id="statusDot"></span>
+      <span id="statusText">未连接后端 · 使用内置演示数据</span>
+      <input class="grow" id="baseUrl" value="http://localhost:8000" placeholder="后端 REST 地址，例如 http://localhost:8000" />
+      <button class="ghost" id="testBtn">测试连接</button>
+    </div>
+    <div class="src endpoint">REST: POST /api/v1/analyze · /screen · /report · /compare ｜ MCP: analyze_stock · screen_stocks · stock_report · compare_stocks</div>
+  </section>
+
+  <div class="tabs" id="tabs">
+    <div class="tab active" data-tab="analyze">🔍 个股分析</div>
+    <div class="tab" data-tab="screen">🎯 条件选股</div>
+    <div class="tab" data-tab="report">📄 公司简报</div>
+    <div class="tab" data-tab="compare">⚖️ 多标的对比</div>
+  </div>
+
+  <!-- ANALYZE -->
+  <div class="panel view" data-view="analyze">
+    <div class="row">
+      <input class="grow" id="aQuery" value="分析贵州茅台的毛利率和ROE" placeholder="自然语言，例如：分析贵州茅台的毛利率和ROE" />
+      <input id="aSymbol" value="600519" placeholder="代码(可选)" style="width:140px" />
+      <button class="run" data-act="analyze">运行</button>
+    </div>
+    <div class="out" id="out-analyze"></div>
+  </div>
+
+  <!-- SCREEN -->
+  <div class="panel view hidden" data-view="screen">
+    <div class="row">
+      <input class="grow" id="sQuery" value="低估值高ROE的白酒股" placeholder="例如：低估值高ROE的白酒股" />
+      <input id="sTop" value="5" style="width:90px" />
+      <button class="run" data-act="screen">运行</button>
+    </div>
+    <div class="out" id="out-screen"></div>
+  </div>
+
+  <!-- REPORT -->
+  <div class="panel view hidden" data-view="report">
+    <div class="row">
+      <input id="rSymbol" value="600519" placeholder="标的代码，例如 600519" style="width:200px" />
+      <label class="row" style="gap:6px"><input type="checkbox" id="rRisk" checked /> 含风险</label>
+      <button class="run" data-act="report">运行</button>
+    </div>
+    <div class="out" id="out-report"></div>
+  </div>
+
+  <!-- COMPARE -->
+  <div class="panel view hidden" data-view="compare">
+    <div class="row">
+      <input class="grow" id="cSymbols" value="600519,000858" placeholder="逗号分隔代码，例如 600519,000858" />
+      <button class="run" data-act="compare">运行</button>
+    </div>
+    <div class="out" id="out-compare"></div>
+  </div>
+
+  <footer>
+    FinSage · 一个专注 A 股的 AI 金融分析 MCP Server ·
+    <a href="https://github.com/MikeWang1994/finsage" target="_blank" rel="noopener">GitHub</a>
+  </footer>
+</div>
+
+<script>
+// ---- 内置真实演示数据（由 mock 后端实测采集，非虚构）----
+const SAMPLES = {"analyze": {"symbol": "600519", "name": "贵州茅台", "period": "2025年报", "metrics": [{"name": "gross_margin", "value": 61.7, "unit": null}, {"name": "roe", "value": 26.7, "unit": null}, {"name": "price", "value": 29.56, "unit": "CNY"}, {"name": "change_pct", "value": 2.73, "unit": "%"}], "insights": ["[MockLLM] 基于以下输入生成的模拟分析：", "请基于以下数据，对 贵州茅台(600519) 做简明投资分析要点（每条一行）：", "最新价: 29.56 涨跌幅: 2.73%", "营收: 321700000000.0 净利润: 131700000000.0 毛利率: 61.7", "ROE: 26.7 负债率: 61.7 PE: 9.7 PB: 6.7", "关注指标: gross_margin, roe"], "summary": "[MockLLM] 基于以下输入生成的模拟分析：", "data_source": "mock", "model": "mock-1.0"}, "compare": {"items": [{"symbol": "600519", "name": "贵州茅台", "price": 29.56, "change_pct": 2.73, "metrics": {"price": 29.56, "change_pct": 2.73, "pe": 9.7, "pb": 6.7, "roe": 26.7, "gross_margin": 61.7, "debt_ratio": 61.7}}, {"symbol": "000858", "name": "五粮液", "price": 43.1, "change_pct": 3.09, "metrics": {"price": 43.1, "change_pct": 3.09, "pe": 23.6, "pb": 8.6, "roe": 25.6, "gross_margin": 75.6, "debt_ratio": 75.6}}], "metrics_columns": ["price", "change_pct", "pe", "pb", "roe", "gross_margin", "debt_ratio"], "conclusion": "[MockLLM] 基于以下输入生成的模拟分析：\n请对比以下 A 股标的并给出一句话结论（谁更优 / 主要风险点）：\n600519 贵州茅台: price=29.56, change_pct=2.73, pe=9.7, pb=6.7, roe=26.7, gross_margin=61.7, debt_ratio=61.7\n000858 五粮液: price=43.1, change_pct=3.09, pe=23.6, pb=8.6, roe=", "data_source": "mock", "model": "mock-1.0"}, "screen": {"candidates": [{"symbol": "600519", "name": "贵州茅台", "score": 26.7, "reason": "PE 9.7, ROE 26.7%, 按 roe 排序得分 26.7。", "metrics": {"pe": 9.7, "roe": 26.7, "pb": 6.7, "gross_margin": 61.7, "debt_ratio": 61.7}}], "rationale": "[MockLLM] 基于以下输入生成的模拟分析：\n用户想筛选: 低估值高ROE的白酒股。共命中 1 只，排序依据: roe。", "data_source": "mock", "model": "mock-1.0"}, "report": {"symbol": "600519", "name": "贵州茅台", "overview": "[MockLLM] 基于以下输入生成的模拟分析： 请基于以下数据为 贵州茅台(600519) 写一段公司概览(2-3句)，并列出主要风险点(每条一行，以'风险:'开头)： 价格 29.56 营收 321700000000.0 净利润 131700000000.0 毛利率 61.7 ROE 26.7 负债率 61.7 PE 9.7 PB 6.7", "financials": [{"name": "revenue", "value": 321700000000.0, "unit": null}, {"name": "net_profit", "value": 131700000000.0, "unit": null}, {"name": "gross_margin", "value": 61.7, "unit": "%"}, {"name": "roe", "value": 26.7, "unit": "%"}, {"name": "debt_ratio", "value": 61.7, "unit": "%"}, {"name": "pe", "value": 9.7, "unit": null}, {"name": "pb", "value": 6.7, "unit": null}], "risks": [], "data_source": "mock", "model": "mock-1.0"}};
+
+// ---- 状态 ----
+let live = false;
+const $ = (s) => document.querySelector(s);
+const baseUrl = () => ($("#baseUrl").value || "").replace(/\/+$/,"");
+
+function setStatus(ok, msg){
+  $("#statusDot").className = "dot" + (ok ? " ok" : "");
+  $("#statusText").textContent = msg;
+}
+
+async function api(path, payload){
+  const r = await fetch(baseUrl() + path, {
+    method:"POST", headers:{"Content-Type":"application/json"},
+    body: JSON.stringify(payload)
+  });
+  if(!r.ok) throw new Error("HTTP " + r.status);
+  return await r.json();
+}
+
+// ---- 主题 ----
+function applyTheme(t){
+  document.documentElement.setAttribute("data-theme", t);
+  $("#themeBtn").textContent = t === "dark" ? "☀️ 亮色" : "🌙 暗色";
+  try { localStorage.setItem("fs-theme", t); } catch(e){}
+}
+$("#themeBtn").onclick = () => {
+  const cur = document.documentElement.getAttribute("data-theme");
+  applyTheme(cur === "dark" ? "light" : "dark");
+};
+applyTheme((()=>{ try { return localStorage.getItem("fs-theme") || "dark"; } catch(e){ return "dark"; } })());
+
+// ---- Tab 切换 ----
+$("#tabs").addEventListener("click", e=>{
+  const t = e.target.closest(".tab"); if(!t) return;
+  document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));
+  t.classList.add("active");
+  document.querySelectorAll(".view").forEach(v=>v.classList.add("hidden"));
+  document.querySelector(`.view[data-view="${t.dataset.tab}"]`).classList.remove("hidden");
+});
+
+// ---- 连接测试 ----
+$("#testBtn").onclick = async ()=>{
+  if(!baseUrl()){ setStatus(false,"请先填写后端地址"); return; }
+  try {
+    const r = await fetch(baseUrl() + "/health");
+    const j = await r.json();
+    live = r.ok;
+    setStatus(live, live ? `已连接 · ${j.data_provider}/${j.llm_provider}` : "连接失败");
+  } catch(e){ live=false; setStatus(false, "无法连接（将使用演示数据）"); }
+};
+
+// ---- 渲染 ----
+function esc(s){ return String(s).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c])); }
+
+function renderAnalyze(d){
+  const metrics = d.metrics.map(m=>`<div class="kv"><span>${esc(m.name)}</span><b>${esc(m.value)}${m.unit?(" "+esc(m.unit)):""}</b></div>`).join("");
+  const insights = (d.insights||[]).map(i=>`<li>${esc(i)}</li>`).join("");
+  return `<div class="cards"><div class="card"><h4>${esc(d.name)} (${esc(d.symbol)})</h4>${metrics}</div></div>
+    ${insights?`<ul class="clean">${insights}</ul>`:""}
+    <div class="conclusion">${esc(d.summary||"")}</div>
+    <div class="src">data_source: ${esc(d.data_source)} · model: ${esc(d.model)}</div>`;
+}
+
+function renderScreen(d){
+  const cards = d.candidates.map(c=>`<div class="card"><h4>${esc(c.name)} <span class="endpoint">${esc(c.symbol)}</span></h4>
+    <div class="score">${esc(c.score)}</div>
+    <div style="color:var(--muted);font-size:13px;margin:6px 0">${esc(c.reason)}</div>
+    ${Object.entries(c.metrics||{}).map(([k,v])=>`<div class="kv"><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join("")}
+  </div>`).join("");
+  return `<div class="cards">${cards}</div>
+    <div class="conclusion">${esc(d.rationale||"")}</div>
+    <div class="src">data_source: ${esc(d.data_source)} · model: ${esc(d.model)}</div>`;
+}
+
+function renderReport(d){
+  const fin = d.financials.map(f=>`<div class="kv"><span>${esc(f.name)}</span><b>${esc(f.value)}${f.unit?(" "+esc(f.unit)):""}</b></div>`).join("");
+  const risks = (d.risks||[]).map(r=>`<li>${esc(r)}</li>`).join("") || "<li style='color:var(--muted)'>（mock 未生成）</li>";
+  return `<div class="card" style="margin-bottom:12px"><h4>${esc(d.name)} (${esc(d.symbol)})</h4><p style="color:var(--muted);font-size:14px">${esc(d.overview||"")}</p></div>
+    <div class="cards"><div class="card"><h4>核心财务</h4>${fin}</div>
+    <div class="card"><h4>主要风险</h4><ul class="clean" style="font-size:13px">${risks}</ul></div></div>
+    <div class="src">data_source: ${esc(d.data_source)} · model: ${esc(d.model)}</div>`;
+}
+
+let cmpChart=null;
+function renderCompare(d){
+  const rows = d.items.map(it=>`<tr><td>${esc(it.name)} <span class="endpoint">${esc(it.symbol)}</span></td>${
+    d.metrics_columns.map(c=>{ const v = c==="price"?it.price : c==="change_pct"?it.change_pct : (it.metrics?.[c]??""); return `<td>${esc(v)}</td>`; }).join("")
+  }</tr>`).join("");
+  // 图表：每个 metric 一条系列
+  const numericCols = d.metrics_columns.filter(c=>c!=="price"&&c!=="change_pct");
+  const datasets = d.items.map((it,i)=>({
+    label: it.name,
+    data: numericCols.map(c=> it.metrics?.[c] ?? 0),
+    backgroundColor: i%2? "rgba(14,165,164,.7)" : "rgba(16,185,129,.7)",
+    borderRadius: 6
+  }));
+  const html = `<table class="cmp"><thead><tr><th>标的</th>${d.metrics_columns.map(c=>`<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table>
+    <div class="chart-box"><canvas id="cmpCanvas"></canvas></div>
+    <div class="conclusion">${esc(d.conclusion||"")}</div>
+    <div class="src">data_source: ${esc(d.data_source)} · model: ${esc(d.model)}</div>`;
+  setTimeout(()=>{
+    const ctx = document.getElementById("cmpCanvas");
+    if(cmpChart) cmpChart.destroy();
+    cmpChart = new Chart(ctx, { type:"bar", data:{ labels: numericCols, datasets },
+      options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{labels:{color:getCSS("--text")}}},
+        scales:{ x:{ticks:{color:getCSS("--muted")}, grid:{color:getCSS("--line")}}, y:{ticks:{color:getCSS("--muted")}, grid:{color:getCSS("--line")}} } } });
+  }, 30);
+  return html;
+}
+function getCSS(v){ return getComputedStyle(document.documentElement).getPropertyValue(v).trim(); }
+
+// ---- 动作 ----
+const RENDER = { analyze:renderAnalyze, screen:renderScreen, report:renderReport, compare:renderCompare };
+const ENDPOINT = { analyze:"/api/v1/analyze", screen:"/api/v1/screen", report:"/api/v1/report", compare:"/api/v1/compare" };
+const PAYLOAD = {
+  analyze: ()=>({ query:$("#aQuery").value, symbol:$("#aSymbol").value||null }),
+  screen: ()=>({ query:$("#sQuery").value, top_n: parseInt($("#sTop").value||"5") }),
+  report: ()=>({ symbol:$("#rSymbol").value, include_risk:$("#rRisk").checked }),
+  compare: ()=>({ symbols:$("#cSymbols").value.split(",").map(s=>s.trim()).filter(Boolean) })
+};
+
+async function run(act){
+  const out = $("#out-"+act);
+  out.innerHTML = "<div class='src'>请求中…</div>";
+  let data = null, usedSample = false;
+  if(live){
+    try { data = await api(ENDPOINT[act], PAYLOAD[act]()); }
+    catch(e){ data = SAMPLES[act]; usedSample = true; }
+  } else { data = SAMPLES[act]; usedSample = true; }
+  if(!data){ out.innerHTML = "<div class='src'>无数据</div>"; return; }
+  out.innerHTML = RENDER[act](data) + (usedSample ? `<div class="src" style="margin-top:8px;color:var(--accent)">⚠️ 当前展示的是内置演示数据（未连接实时后端）</div>` : "");
+}
+
+document.querySelectorAll("button.run").forEach(b=> b.onclick = ()=> run(b.dataset.act));
+</script>
+</body>
+</html>
