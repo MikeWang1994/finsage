@@ -3,6 +3,8 @@
 > 给 AI Agent 装上「A 股眼睛」——一个专注 A 股的金融分析 **MCP Server**。
 > 用自然语言分析个股、按条件选股、生成公司简报；数据默认离线 mock，填入 key 即接真实 A 股与 LLM。
 
+🔗 **Live Demo**：https://a7c068bdc039499baa6defa9a85d7cce.gz3.agentos-app.net （交互式体验四个核心能力，默认展示离线演示数据）
+
 FinSage 把「大语言模型的理解能力」与「金融数据」桥接起来：你（或你的 AI Agent）用中文提问，它先让 LLM 解析意图与参数，再调用数据层拉取行情/财务，最后由 LLM 合成可读的分析结论。既可作为 **MCP Server** 被任意支持 MCP 的客户端（Claude Desktop、Cursor、各类 Agent 框架）调用，也可作为 **REST API** 独立部署。
 
 **差异化定位**：专注 **A 股 + 免费数据源（akshare）+ 可插拔 LLM**。大多数开源金融 AI 工具盯着美股，A 股场景明显供给不足——这是天然的护城河；而 MCP 形态让它刚好卡在 2026 年「Agent / 工具调用」的流量入口上。
@@ -140,6 +142,16 @@ curl -X POST http://localhost:8000/api/v1/compare \
 
 ---
 
+## 🖥️ 交互式演示页
+
+仓库内含一个零依赖的静态演示页 `demo/index.html`，可直接体验四个核心能力（个股分析 / 条件选股 / 公司简报 / 多标的对比），对比页带 Chart.js 图表。
+
+- **在线体验**：https://a7c068bdc039499baa6defa9a85d7cce.gz3.agentos-app.net
+- **本地运行**：用任意静态服务器打开目录即可，例如 `python -m http.server` 后访问 `demo/index.html`
+- 演示页默认展示**离线 mock 演示数据**；在页面顶部填入你运行中的后端地址（默认 `http://localhost:8000`）并点「测试连接」，即可切换为实时数据
+
+---
+
 ## 🧪 测试
 
 ```bash
@@ -155,10 +167,10 @@ pytest -q
 
 - [x] MCP Server 形态（analyze / screen / report / compare 四工具）
 - [x] 多标的对比（`/compare` + `compare_stocks`）
+- [x] 交互式演示页 `demo/`（带图表，最利于传播）
 - [ ] 新闻/公告情绪分析接入
 - [ ] 技术指标（MACD/KDJ）计算层
 - [ ] Streaming 流式选股过程
-- [ ] 前端演示页（带图表，最利于传播）
 
 ---
 
