@@ -1,0 +1,14 @@
+services:
+  finsage:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      - FINSAGE_DATA_PROVIDER=mock
+      - FINSAGE_LLM_PROVIDER=mock
+      # 真实模式示例（取消注释并填 key）:
+      # - FINSAGE_LLM_PROVIDER=openai
+      # - FINSAGE_LLM_API_KEY=sk-xxx
+      # - FINSAGE_LLM_BASE_URL=https://api.openai.com/v1
+      # - FINSAGE_LLM_MODEL=gpt-4o-mini
+      # - FINSAGE_DATA_PROVIDER=akshare
