@@ -1,9 +1,12 @@
 import logging
+import os
 
 from mcp.server.fastmcp import FastMCP
 
 from .config import get_settings
-from .models import AnalyzeRequest, CompareRequest, ReportRequest, ScreenRequest
+from .models import (
+    AnalyzeRequest, CompareRequest, ResearchRequest, ReportRequest, ScreenRequest,
+)
 from .providers import get_data_provider, get_llm_provider
 from .services import analysis
 
@@ -93,8 +96,45 @@ def compare_stocks(symbols: list[str], metrics: list[str] | None = None) -> dict
     return resp.model_dump()
 
 
+@mcp.tool()
+def research_company(
+    symbol: str,
+    compare_with: list[str] | None = None,
+    query: str | None = None,
+    include_risk: bool = True,
+) -> dict:
+    """一句话完成单只 A 股标的的综合研究：分析 + 公司简报 +（可选）同业对比。
+
+    适合 agent 直接调用——内部串联 analyze / report / compare，无需多次往返。
+
+    Args:
+        symbol: 标的代码或名称，如 600519 / 贵州茅台。
+        compare_with: 可选对比标的列表，如 ["000858"]（五粮液）。
+        query: 可选自然语言上下文，用于分析侧重点。
+        include_risk: 是否包含风险点，默认 True。
+    """
+    data = get_data_provider()
+    llm = get_llm_provider()
+    try:
+        resp = analysis.research(
+            ResearchRequest(
+                symbol=symbol, compare_with=compare_with,
+                query=query, include_risk=include_risk,
+            ), data, llm,
+        )
+    except ValueError as e:
+        return {"error": str(e)}
+    return resp.model_dump()
+
+
 def main() -> None:
-    mcp.run()
+    # 默认 stdio（本地 Claude Desktop 等）；设 FINSAGE_MCP_TRANSPORT=sse 可启用远程传输，
+    # 让云端部署的 FinSage 被远程 agent 通过 MCP 协议调用。
+    transport = os.getenv("FINSAGE_MCP_TRANSPORT", "stdio").lower()
+    if transport in ("sse", "http", "streamable-http"):
+        mcp.run(transport="sse")
+    else:
+        mcp.run()
 
 
 if __name__ == "__main__":

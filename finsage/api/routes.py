@@ -6,6 +6,7 @@ from ..models import (
     AnalyzeRequest, AnalyzeResponse,
     CompareRequest, CompareResponse,
     ReportRequest, ReportResponse,
+    ResearchRequest, ResearchResponse,
     ScreenRequest, ScreenResponse,
 )
 from ..providers import get_data_provider, get_llm_provider
@@ -58,5 +59,17 @@ def compare_endpoint(
 ):
     try:
         return analysis.compare(req, data, llm)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+
+@router.post("/research", response_model=ResearchResponse)
+def research_endpoint(
+    req: ResearchRequest,
+    data: DataProvider = Depends(get_data_provider),
+    llm: LLMProvider = Depends(get_llm_provider),
+):
+    try:
+        return analysis.research(req, data, llm)
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))

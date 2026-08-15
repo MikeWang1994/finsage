@@ -4,6 +4,7 @@ from ..models import (
     AnalyzeRequest, AnalyzeResponse, CompareItem, CompareRequest, CompareResponse,
     MetricPoint,
     ReportRequest, ReportResponse,
+    ResearchRequest, ResearchResponse,
     ScreenCandidate, ScreenRequest, ScreenResponse,
 )
 
@@ -147,6 +148,23 @@ def compare(req: CompareRequest, data: DataProvider, llm: LLMProvider) -> Compar
     )
     return CompareResponse(
         items=items, metrics_columns=columns, conclusion=conclusion,
+        data_source=data.name, model=llm.model,
+    )
+
+
+def research(req: ResearchRequest, data: DataProvider, llm: LLMProvider) -> ResearchResponse:
+    """组合工具：一句话完成「分析 + 简报 +（可选）同业对比」的综合研究。
+
+    纯复用 analyze / report / compare，本身不引入新逻辑，是 MCP「agent 编排」的最小落地。
+    """
+    a = analyze(AnalyzeRequest(query=req.query or f"分析{req.symbol}", symbol=req.symbol), data, llm)
+    r = report(ReportRequest(symbol=req.symbol, include_risk=req.include_risk), data, llm)
+    comp = None
+    if req.compare_with:
+        comp = compare(CompareRequest(symbols=[req.symbol, *req.compare_with]), data, llm)
+    return ResearchResponse(
+        symbol=a.symbol, name=a.name,
+        analysis=a, report=r, comparison=comp,
         data_source=data.name, model=llm.model,
     )
 

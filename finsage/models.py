@@ -84,6 +84,26 @@ class CompareResponse(BaseModel):
     model: str
 
 
+# ---------- 综合研究（组合工具，串联 analyze + report + compare） ----------
+class ResearchRequest(BaseModel):
+    symbol: str = Field(..., min_length=1, description="标的代码或名称，例如 600519 / 贵州茅台")
+    query: str | None = Field(None, description="可选自然语言上下文，用于分析侧重点")
+    compare_with: list[str] | None = Field(
+        None, description="可选：对比标的列表(代码/名称)，如 [\"000858\"]"
+    )
+    include_risk: bool = True
+
+
+class ResearchResponse(BaseModel):
+    symbol: str
+    name: str
+    analysis: AnalyzeResponse | None = None
+    report: ReportResponse | None = None
+    comparison: CompareResponse | None = None
+    data_source: str
+    model: str
+
+
 # ---------- 元信息 ----------
 class HealthResponse(BaseModel):
     status: str

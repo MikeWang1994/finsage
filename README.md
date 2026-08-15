@@ -13,7 +13,9 @@ FinSage 把「大语言模型的理解能力」与「金融数据」桥接起来
 
 ## ✨ 特性
 
-- 🤝 **MCP 原生**：四个 tools 直接接入任意 MCP 客户端，让你的 Agent 能「查 A 股、做分析、做对比」
+- 🤝 **MCP 原生**：四个核心 tools + 一个**组合工具**直接接入任意 MCP 客户端，让你的 Agent 能「查 A 股、做分析、做对比、出研报」
+- 🔗 **组合工具 `research_company`**：一句话完成「分析 + 简报 + 同业对比」，专为 Agent 编排设计，无需多次往返
+- 🌐 **Remote MCP**：默认 stdio（本地），设 `FINSAGE_MCP_TRANSPORT=sse` 即可云端暴露，被远程 Agent 通过 MCP 协议调用
 - 🗣️ **自然语言接口**：`分析贵州茅台的毛利率和ROE`、`筛选低估值高ROE的股票`
 - 🧩 **双层可插拔架构**：数据层（mock / akshare）、LLM 层（mock / OpenAI 兼容）
 - 📴 **零依赖即可跑通**：默认 `mock` 模式离线可用，无需 API key、无需联网
@@ -40,8 +42,8 @@ flowchart LR
 
 | 入口 | 能力 |
 | --- | --- |
-| MCP tools | `analyze_stock` / `screen_stocks` / `stock_report` / `compare_stocks` |
-| REST API | `POST /api/v1/analyze` / `/screen` / `/report` / `/compare` + `GET /health` |
+| MCP tools | `analyze_stock` / `screen_stocks` / `stock_report` / `compare_stocks` / **`research_company`** |
+| REST API | `POST /api/v1/analyze` / `/screen` / `/report` / `/compare` / **`/research`** + `GET /health` |
 
 ---
 
@@ -55,6 +57,14 @@ python -m finsage            # 或: finsage-mcp
 ```
 
 默认以 **stdio** 方式启动 MCP Server。把它接入支持 MCP 的客户端即可。
+
+**远程传输（Remote MCP）**：若要让云端部署的 FinSage 被**远程** Agent 通过 MCP 协议调用，设置环境变量以 SSE 模式启动：
+
+```bash
+FINSAGE_MCP_TRANSPORT=sse python -m finsage
+```
+
+> SSE 端点默认监听 `127.0.0.1:8000`（可用 `FASTMCP_SERVER_HOST` / `FASTMCP_SERVER_PORT` 调整）。远程客户端（或网关）即可用 MCP-over-SSE 连上来——这正是「给任意 Agent 装 A 股眼睛」的云端形态。
 
 **Claude Desktop 配置**（`claude_desktop_config.json`）：
 
@@ -125,6 +135,18 @@ python -m finsage            # 或 uvicorn finsage.main:app --port 8000
 
 用户: 对比贵州茅台和五粮液
 → compare_stocks(symbols=["600519","000858"])
+
+用户: 给我一份贵州茅台的综合研究，顺便和五粮液比一下
+→ research_company(symbol="600519", compare_with=["000858"])
+```
+
+**REST**：
+
+```bash
+# 综合研究（分析 + 简报 + 同业对比，一步到位）
+curl -X POST http://localhost:8000/api/v1/research \
+  -H 'Content-Type: application/json' \
+  -d '{"symbol":"600519","compare_with":["000858"]}'
 ```
 
 **REST**：
@@ -167,6 +189,8 @@ pytest -q
 
 - [x] MCP Server 形态（analyze / screen / report / compare 四工具）
 - [x] 多标的对比（`/compare` + `compare_stocks`）
+- [x] 组合工具 `research_company`（分析+简报+同业对比，Agent 编排落地）
+- [x] Remote MCP（SSE 传输，云端可被远程 Agent 调用）
 - [x] 交互式演示页 `demo/`（带图表，最利于传播）
 - [ ] 新闻/公告情绪分析接入
 - [ ] 技术指标（MACD/KDJ）计算层
